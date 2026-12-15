@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\pagestyle{empty}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Sep}{\operatorname{Sep}}
+\begin{document}
+\begin{center}
+{\Large Problem 70: sectors zero, two, three and four}\\[4pt]
+Lean formalization of the sector theorem of Physics Commons \#788
+\end{center}
+
+Let $R=A\otimes B$ for orthogonal projections of rank two on $\mathbb C^3$.
+For an operator $X$ on $\mathbb C^3\otimes\mathbb C^3$, set
+\[
+ \rho_p(X)=\frac p9 I+\frac{1-p}{4}X,\quad
+ p_* = \frac9{10+\sqrt{17}},\qquad c=\frac{1+\sqrt{17}}8.
+\]
+Thus $p$ is the noise weight and $\rho_{p_*}(X)=(p_*/9)(I+2cX)$.
+Separability means membership in the convex hull of products of positive
+operators. The factors need not have trace one, so the weights may be
+absorbed into the first factors to obtain an ordinary finite sum.
+
+\paragraph{Commuting contractions.}
+Suppose $0\le X\le I$, $\Tr X=4$ and $RX=XR$. The Lean theorem
+\texttt{decomposition} gives a finite probability distribution on
+rank-four orthogonal projectors commuting with $R$, with mean $X$.
+To see this, diagonalize $D=X+2R$. In this basis let $r_i=R_{ii}$
+and $d_i=D_{ii}$. Positivity of $XR$ and $(I-X)(I-R)$ gives
+\[
+ (d_i-2)r_i\ge0,\qquad (1-d_i)(1-r_i)\ge0.
+\]
+Hence $r_i$ is zero or one. A zero diagonal entry of a projection forces
+the corresponding row to vanish; apply this to $R$ or $I-R$. Both $R$
+and $X$ are therefore diagonal in this basis, even with degeneracies.
+
+Two fractional entries $x,y$ can be changed by $(u,-u)$ or $(-v,v)$,
+where $u=\min(1-x,y)$ and $v=\min(x,1-y)$. The convex weights are
+$v/(u+v)$ and $u/(u+v)$. Both successors have fewer fractional entries,
+and the integer trace excludes a single fractional entry. Conjugating
+the binary leaves back gives the claimed projectors.
+
+\paragraph{Full rectangle.}
+If $\Tr(RX)=4$, positivity and zero trace force both $(I-X)R$ and
+$X(I-R)$ to vanish. Thus $X=R$, and $\rho_p(X)$ is separable for
+$0\le p\le1$. For a commuting rank-four projector $P$, $RP$ is a
+projection, so this covers the sector $\operatorname{rank}(RP)=4$.
+
+\newpage
+\paragraph{A product identity.}
+Write $[v]=vv^*$ and $ab=a\otimes b$. The theorem \texttt{twirl} proves
+separability of
+\[
+ [ab]+[uv]+[av+ub].
+\]
+Indeed this is the mean of $[(a+tu)\otimes(b+tv)]$ over
+$t=1,-1,i,-i$. Opposite phases cancel odd terms and the two pairs
+cancel the remaining cross terms. This version uses four phases rather
+than the three in \#788. The two real corner inequalities are verified
+separately on the entire interval $0\le q\le1$.
+
+\paragraph{Weighted twirls.}
+Write $t=2c$, so $t^2=1+t/2$. For $r,s>0$ and real $k$, applying
+the identity to $a,\sqrt{s}d,k u/\sqrt{rs},\sqrt{r}b$ gives a
+separable operator
+\[
+ s[ad]+\frac{k^2}s[ub]+(r-k)[ab]+(k^2/r-k)[ud]+k[ab+ud].
+\]
+Every unit vector in the complement has the form $ab+ud$, with
+$[u]=I-A$, $[b]=I-B$, $Aa=a$ and $d$ unrestricted. Put
+$x=\|a\|^2$, $y=\|d\|^2$; then $x+y=1$.
+
+\paragraph{Sector zero.}
+Here $P=I-R-[ab+ud]$. For $x>0$ use $k=-t$ and choose
+\[
+ (r,s)=\begin{cases}
+ (t^2,t^2/((1+t)x)) & x\le 1/2,\\
+ (1,1/x) & x>1/2.
+ \end{cases}
+\]
+The two inequalities checked in \texttt{negative\_costs} are
+\[
+ x\left(\frac{r+t}{1+t}+sy\right)\le1,\qquad
+ t^2/s+(t^2/r+t)y\le 1+t.
+\]
+On the $A$ side use $[a]\le xA$, $[d]\le yI$ and
+$(1+t)[b]\le I+t[b]$. On the $[u]$ side use $[b]\le I$ and
+$[d]\le yI$. These bounds leave positive product sums on both sides.
+For $x=0$ the omitted vector is a product with first factor $u$;
+the remainder splits directly along $A$ and $[u]$.
+
+\paragraph{Sector three.}
+Write $P=R-[v]+[ab+ud]$. For the last term take $k=r=t$, $s=2$.
+The costs $2[ad]$ and $(t^2/2)[ub]$ fit in $A\otimes I$ and
+$[u]\otimes I$ since $2xy\le1$ and $t^2/2\le1$. Thus $I+t[ab+ud]$
+is separable. It remains to show separability of $R-[v]$.
+
+\newpage
+Diagonalize the Gram matrix of the two rows of $v$ to obtain
+$v=ef+gh$, with $[e]+[g]=A$ and $f,h$ orthogonal in $B$.
+Put $p=\|f\|^2$, $q=\|h\|^2$, so $p+q=1$. If both are positive,
+use the weighted identity with $(a,b,u,d)=(e,f,g,h)$ and
+$(k,r,s)=(-1,q/p,1)$. Subtracting it from $R-[v]$ leaves
+\[
+ [e]\otimes(B-[f]/p-[h])+[g]\otimes(B-[h]/q-[f]).
+\]
+Both second factors are positive by orthogonality. A zero row gives a
+direct product decomposition instead. This proves the sector without
+assuming a general PPT sufficiency theorem.
+
+\paragraph{Exact threshold for a rank-four projector in sector two.}
+Let $S$ exchange the two factors, $E=\operatorname{diag}(1,1,0)$,
+$R=E\otimes E$, and $P=(I-S)/2+[|11\rangle]$. Lean verifies that
+$P$ is a rank-four orthogonal projector commuting with $R$ and that
+$RP$ has rank two. For $w=|00\rangle+t|11\rangle+|22\rangle$,
+partial transpose on the second factor gives
+\[
+ w^*\rho_p(P)^\Gamma w=
+ \frac p9(2+t^2)+\frac{1-p}{4}(t^2-2t-1).
+\]
+At $t=(\sqrt{17}-3)/2$ this is negative whenever $p<p_*$.
+Every positive product stays positive under partial transpose, so the
+state is not separable in that range.
+
+For the converse let $D_{ij}=[|ij\rangle]$. A twirl with one negative
+local vector, followed by adding $D_{ij}+D_{ji}$, gives
+\[
+ z D_{ii}+(c^2/z)D_{jj}+c[|ij\rangle-|ji\rangle]+D_{ij}+D_{ji}
+\]
+for each $z>0$. Sum the pairs $(0,1),(2,1),(0,2)$ with costs
+$1-c,1-c,c$. Since $c^2/(1-c)=c+1/2$, the sum is exactly $I+2cP$.
+This direct endpoint proof is independent of the general sector argument.
+
+\newpage
+\paragraph{Rank two: paying the wings.}
+Write $P=F+Q$ with $F=RP$. Both terms are rank-two projections.
+Let $U=A\otimes(I-B)$, $V=(I-A)\otimes B$ and
+$Z=(I-A)\otimes(I-B)$. Then $U+V+Z=I-R$ and $ZQZ=qZ$ for
+$0\le q\le1$. Put $r=29c/25$, $a=1-r$, $t=2c$ and
+\[
+ b=\frac{t}{a+c(1-q)},\qquad d=\frac{b(1-q)}2.
+\]
+For each $W=U,V$ take the positive operator
+\[
+ a(W+bZQW)(W+bZQW)^*+t(W+dZ)Q(W+dZ)^*.
+\]
+Each is separable: its range has a fixed one-dimensional factor,
+so the columns in a Gram decomposition give product vectors.
+Expanding gives $aW+tWQW$ and the corner coherences with coefficient
+$ab+td=t$. Since $ZQ(U+V)QZ=q(1-q)Z$, the combined corner cost is
+\[
+ ab^2q(1-q)+2td^2q=\frac{4c^2q(1-q)}{a+c(1-q)}.
+\]
+Put $L=c+1/2$ and $s=1-(c^2/L)q(2-q)$. The verified corner inequality
+leaves at least $sZ$. Thus \texttt{rank\_two\_of\_cross} reduces the
+problem to separability of
+\[
+ R+tF+r(U+V)+sZ+C+C^*,\qquad C=tUQV.
+\]
+The reflection $2Q-I$ gives $CC^*\le c^2U$. Writing $D=QUQ$ and
+$E=QVQ$, nonnegativity of $\Tr((D-E)^2)$ gives
+\[
+ \Tr(CC^*)=4c^2\Tr(DE)\le c^2\Tr((D+E)^2)=c^2(2-q(2-q)).
+\]
+
+\paragraph{Rectangle in parity form.}
+Suppose $F$ is the sum of the projectors on
+$\sqrt x\,|00\rangle+\sqrt{1-x}\,|11\rangle$ and
+$\sqrt y\,|01\rangle+\sqrt{1-y}\,|10\rangle$, $x,y\in[1/2,1]$.
+Subtract $H\otimes B$, $H=\operatorname{diag}(L,c)$ on $A$, from
+$R+tF$. For either parameter $u$ the two diagonal entries are
+$h=1-L+tu$ and $1-c+t(1-u)\ge c^2/h$. The coherence lies in $[0,c]$.
+With both diagonal pairs reduced to $(h,c^2/h)$, local rescaling reduces
+the four diagonals to $c$. The four choices of coherences in $\{0,c\}^2$
+come from diagonal products, the two twirls and the opposite-sign phase
+pair. Interpolating twice and restoring the spare diagonals proves
+\texttt{parity\_residual}.
+
+\newpage
+\paragraph{Existence of the parity bases.}
+The proof of \texttt{product\_point} starts with orthonormal bases of both
+local planes and of the range of $F$. Write the latter vectors as two
+$2\times2$ matrices $M,N$. The homogeneous quadratic
+$\det(\lambda M+\mu N)$ has a nontrivial zero: if $\det N=0$ use $N$,
+otherwise use the complex quadratic formula. The resulting matrix is
+nonzero by orthogonality and factors as a product. Normalize both factors
+and extend them to orthonormal bases. The first spanning vector is now
+$|00\rangle$ and the orthogonal second vector has the form
+\[
+ v=a|01\rangle+b|10\rangle+d|11\rangle.
+\]
+If $d=0$, local phases give nonnegative coefficients on the odd vector
+and the even vector is already a product. This covers the tangent case
+as well as lines consisting entirely of products.
+
+If $d\ne0$, the second product ray is represented by
+\[
+ (a|0\rangle+d|1\rangle)\otimes(b|0\rangle+d|1\rangle)
+ =ab|00\rangle+d v.
+\]
+Normalize each factor and adjust its phase so its overlap with the
+corresponding first factor is real and nonnegative. For either local pair
+$u,w$ the vectors $u+w,u-w$ are orthogonal and nonzero, with
+$\|u+w\|\ge\|u-w\|$. Normalizing gives the new axes. Adding and subtracting
+the two products yields the even and odd vectors with nonnegative
+coefficients. The even vector has $x\ge1/2$ by the norm ordering.
+If $y<1/2$, interchanging parties replaces $y$ by $1-y$ and preserves
+$x$. The theorem \texttt{parity\_normal\_form} thus needs neither a
+genericity hypothesis nor a limit of separable operators.
+
+\paragraph{Filtered payment.}
+With the two outside unit vectors denoted by $2$, consider links between
+$a_i2$ and $2v_i$ of amplitudes $s_i\ge0$ for $i=1,2$. Assume
+$\sum_i[a_i]=H$ and $\sum_i[v_i]=B$. For $d>0$ the twirls in
+\texttt{filtered\_payment} pay the links using $[a_iv_i]$, corner cost
+$s_i^2$ and wing costs $ds_i[a_i]$, $(s_i/d)[v_i]$. The other two
+products $[a_iv_j]$, $i\ne j$, complete the rectangle payment.
+The lemma assumes the two wing costs sum on their respective sides to
+at most $rA,rB$ and $\sum_i s_i^2\le s$.
+
+\newpage
+\paragraph{The two spending bounds.}
+
+The lemma \texttt{filtered\_squares} uses $d=27/25$. For vectors $w_i$
+in a plane $J$ suppose $\sum_i[w_i]\le bJ$ and
+$\sum_i s_i^2[w_i]\le fJ$. Then for $u>0$,
+\[
+ 2u\sum_i s_i[w_i]\le (b+u^2f)J
+\]
+by summing the squares $(1-us_i)^2[w_i]$. On the two sides take
+$(b,f,u)=(L,c^2,5/3)$ and $(1,c,5/4)$, respectively. After scaling
+by $d$ and $1/d$ the bounds fit the reserves.
+
+\paragraph{Filtered singular vectors.}
+Identify the two wings with the local planes by the outside unit vectors,
+and denote the local matrix of $C$ by $T$. Then $AT=T=TB$,
+$TT^*\le c^2 A$ and $T^*T\le c^2 B$. Let $G$ be the inverse of $H$
+on $A$, zero on its complement. Take the two-column matrix $D$ of
+filter axes scaled by $\sqrt L,\sqrt c$, so $DD^*=H$, and set $E=T^*GD$.
+Then $DE^*=T$ and $EE^*=T^*GT$. Diagonalize $E^*E$ by a unitary and
+rotate both frames on the right by it. The new columns of $D$ are $a_i$;
+those of $E$ are orthogonal, hence have the form $s_i v_i$. Complete
+zero columns to an orthonormal basis in $B$, including when $T=0$.
+This proves the link representation and
+\[
+ \sum_i s_i^2[a_i]=TT^*,\qquad
+ \sum_i s_i^2[v_i]=T^*GT\le cB,
+\]
+using $cG\le A$. These are precisely the second moments above. For the
+diagonal entries $h,l$ of $TT^*$ in the filter basis, $l\le c^2$ and
+$h+l\le c^2(2-q(2-q))$. Consequently
+\[
+ \sum_i s_i^2=\Tr(T^*GT)=\frac hL+\frac lc\le s,
+ \qquad \frac{c^2}{L}+c=1.
+\]
+Adding the parity residual gives \texttt{crossEstimate}. The wing
+remainder then proves \texttt{rank\_two} without any sector assumption.
+
+\paragraph{Scope.}
+The four sectors $0,2,3,4$ of Physics Commons \#788 are proved in Lean.
+Only D.~Titov's sector $1$ result (\#431) is an explicit premise of
+\texttt{combined} and \texttt{combined\_pinching}. Under this premise,
+the convex decomposition implies
+separability for commuting contractions at $p_*$ and convexity extends
+it to $p_*\le p\le1$. For any rank-four projector $P$, the pinching
+\[
+ RPR+(I-R)P(I-R)
+\]
+is such a contraction. The conclusion concerns the pinched orientation;
+it does not assert that pinching is a local operation.
+\end{document}
